@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ property.title }}{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+  <h1>{{ property.title }} <span class="badge {% if property.status == 'Available' %}bg-success{% else %}bg-secondary{% endif %} fs-6">{{ property.status }}</span></h1>
+  <table class="table w-auto">
+    <tr><th>Address</th><td>{{ property.address }}</td></tr>
+    <tr><th>City</th><td>{{ property.city }}</td></tr>
+    <tr><th>Type</th><td>{{ property.property_type }}</td></tr>
+    <tr><th>Bedrooms</th><td>{{ property.bedrooms }}</td></tr>
+    <tr><th>Rent</th><td>₹{{ property.rent }} / month</td></tr>
+    <tr><th>Security deposit</th><td>₹{{ property.deposit }} (refundable)</td></tr>
+    <tr><th>Owner</th><td>{{ property.owner.username|default:"—" }}</td></tr>
+    <tr><th>Listed</th><td>{{ property.created|date:"M d, Y" }}</td></tr>
+    {% if lease and user.is_staff or lease and property.owner == user %}
+      <tr><th>Current lease ends</th><td>{{ lease.end_date|date:"d M Y" }} ({{ lease.tenant.username }})</td></tr>
+    {% endif %}
+  </table>
+  <a class="btn btn-secondary" href="{% url 'property_list' %}">Back</a>
+  {% if property.status == 'Available' %}
+    <a class="btn btn-primary" href="{% url 'request_create' property.pk %}">Request to rent</a>
+  {% endif %}
+  {% if user.is_staff or property.owner == user %}
+    <a class="btn btn-warning" href="{% url 'property_update' property.pk %}">Edit</a>
+    <a class="btn btn-danger" href="{% url 'property_delete' property.pk %}">Delete</a>
+  {% endif %}
+</div></div>
+{% endblock %}

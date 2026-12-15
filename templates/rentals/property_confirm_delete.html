@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete property{% endblock %}
+{% block content %}
+<div class="card border-danger"><div class="card-body">
+  <h2>Delete property?</h2>
+  <p>Are you sure you want to delete <strong>{{ property.title }}</strong>? Its rental requests will also be deleted.</p>
+  {% if lease and not user.is_staff %}
+    <div class="alert alert-warning">This property has an active lease until {{ lease.end_date|date:"d M Y" }}. Only an admin can delete it.</div>
+  {% endif %}
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger">Yes, delete</button>
+    <a class="btn btn-secondary" href="{% url 'property_detail' property.pk %}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

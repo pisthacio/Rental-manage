@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Manage requests{% endblock %}
+{% block content %}
+<h1 class="mb-3">Manage requests</h1>
+{% if requests %}
+<div class="table-responsive"><table class="table table-striped bg-white align-middle">
+  <thead><tr><th>Property</th><th>Tenant</th><th>Start</th><th>Tenure</th><th>End</th><th>Total outgoing</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+    <tr>
+      <td><a href="{% url 'property_detail' r.property.pk %}">{{ r.property.title }}</a></td>
+      <td>{{ r.tenant.username }}</td>
+      <td>{{ r.start_date }}</td>
+      <td>{{ r.tenure_months }} mo</td>
+      <td>{{ r.end_date|default:"—" }}</td>
+      <td>₹{{ r.total_outgoing }}</td>
+      <td><span class="badge {% if r.status == 'Approved' %}bg-success{% elif r.status == 'Rejected' %}bg-danger{% elif r.status == 'Expired' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">{{ r.status }}</span></td>
+      <td class="text-end">
+        {% if r.status == 'Pending' %}
+          <form method="post" action="{% url 'request_decide' r.pk 'approve' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'request_decide' r.pk 'reject' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Reject</button></form>
+        {% endif %}
+        {% if user.is_staff %}
+          <form method="post" action="{% url 'request_delete' r.pk %}" class="d-inline" onsubmit="return confirm('Delete this request?');">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Delete</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+  <div class="alert alert-info">No requests yet.</div>
+{% endif %}
+{% endblock %}
